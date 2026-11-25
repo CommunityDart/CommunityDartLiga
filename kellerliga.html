@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kellerliga · interne SVL Liga</title>
+<title>Kellerliga · SV Lerbach Vereinsliga</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -195,6 +195,24 @@
   .viewer-note{
     font-size:0.85rem; color:var(--cream-dim); font-style:italic; text-align:center; padding:10px 0;
   }
+  .player-filter{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+  .player-filter label{font-family:'IBM Plex Mono', monospace; font-size:0.78rem; color:var(--cream-dim); letter-spacing:0.04em;}
+  select{
+    background:#242013; border:3px solid var(--brass); color:var(--cream); border-radius:4px;
+    padding:9px 12px; font-family:inherit; font-size:0.95rem; min-width:180px; max-width:100%;
+  }
+  select:focus{outline:2px solid var(--cream); outline-offset:1px;}
+  .badge{
+    display:inline-block; font-family:'IBM Plex Mono', monospace; font-size:0.7rem; font-weight:600;
+    padding:2px 7px; border-radius:3px; margin-left:8px; vertical-align:middle;
+  }
+  .badge.win{background:var(--brass); color:#171400;}
+  .badge.loss{background:transparent; color:var(--cream-dim); border:1px solid var(--line);}
+  .badge.draw{background:transparent; color:var(--cream); border:1px solid var(--cream-dim);}
+  .btn-save{background:transparent; border:3px solid var(--line); color:var(--cream-dim); padding:8px 12px; font-size:0.82rem;}
+  .btn-save.dirty{background:var(--brass); border-color:var(--brass); color:#171400;}
+  .match.dirty{background:rgba(242,194,48,0.12);}
+  tr.me td{background:rgba(242,194,48,0.18); color:var(--brass); font-weight:700;}
   .history-item{margin-bottom:16px;}
   .history-item .card{padding:16px;}
   .history-header{
@@ -219,34 +237,28 @@
 
 <main>
 
-  <section id="playersSection" class="admin-only" style="display:none;">
+  <section id="standingsSection" style="display:none;">
+    <h2 style="padding-left:4px;">Tabelle</h2>
     <div class="card">
-      <h2>Spieler <span class="num" id="playerCount">0</span></h2>
-      <div class="player-row">
-        <input type="text" id="newPlayerName" placeholder="Name eingeben..." maxlength="30">
-        <button class="btn-primary" id="addPlayerBtn">Hinzufügen</button>
-      </div>
-      <ul class="player-list" id="playerList"></ul>
-      <p class="empty" id="playerEmpty">Noch keine Spieler eingetragen.</p>
-    </div>
-  </section>
-
-  <section id="seasonSection" class="admin-only" style="display:none;">
-    <div class="card">
-      <h2>Saison <span class="num" id="currentSeasonLabel">–</span></h2>
-      <div class="actions-row">
-        <button class="btn-primary" id="generateBtn">Spielplan generieren</button>
-        <button class="btn-ghost" id="resetSeasonBtn">Spielplan löschen (ohne Archivierung)</button>
-        <button class="btn-end-season" id="endSeasonBtn">🏁 Saison beenden &amp; archivieren</button>
-      </div>
-      <p class="empty" id="seasonHint">Trag zuerst Spieler ein, dann Spielplan generieren. Bestehende Spiele werden dabei ersetzt.</p>
-      <p id="saveStatus"></p>
+      <table>
+        <thead>
+          <tr>
+            <th></th><th>Spieler</th><th class="num">Sp</th><th class="num">S</th>
+            <th class="num">U</th><th class="num">N</th><th class="num">Diff</th><th class="num">Pkt</th>
+          </tr>
+        </thead>
+        <tbody id="standingsBody"></tbody>
+      </table>
     </div>
   </section>
 
   <section id="matchesSection" style="display:none;">
     <h2 style="padding-left:4px;">Spiele</h2>
     <div class="card">
+      <div class="player-filter">
+        <label for="playerFilter">Nur Spiele von:</label>
+        <select id="playerFilter"><option value="">Alle Spieler</option></select>
+      </div>
       <div class="toolbar">
         <div class="progress-label" id="progressLabel">0 / 0 gespielt</div>
         <div class="filter-btns">
@@ -277,27 +289,37 @@
     </div>
   </section>
 
-  <section id="standingsSection" style="display:none;">
-    <h2 style="padding-left:4px;">Tabelle</h2>
-    <div class="card">
-      <table>
-        <thead>
-          <tr>
-            <th></th><th>Spieler</th><th class="num">Sp</th><th class="num">S</th>
-            <th class="num">U</th><th class="num">N</th><th class="num">Diff</th><th class="num">Pkt</th>
-          </tr>
-        </thead>
-        <tbody id="standingsBody"></tbody>
-      </table>
-    </div>
-  </section>
-
   <section id="historySection" style="display:none;">
     <h2 style="padding-left:4px;">Historie</h2>
     <div id="historyList"></div>
   </section>
 
   <p class="empty" id="globalEmpty" style="display:none; text-align:center;">Es wurde noch keine Saison gestartet.</p>
+
+  <section id="playersSection" class="admin-only" style="display:none;">
+    <div class="card">
+      <h2>Spieler <span class="num" id="playerCount">0</span></h2>
+      <div class="player-row">
+        <input type="text" id="newPlayerName" placeholder="Name eingeben..." maxlength="30">
+        <button class="btn-primary" id="addPlayerBtn">Hinzufügen</button>
+      </div>
+      <ul class="player-list" id="playerList"></ul>
+      <p class="empty" id="playerEmpty">Noch keine Spieler eingetragen.</p>
+    </div>
+  </section>
+
+  <section id="seasonSection" class="admin-only" style="display:none;">
+    <div class="card">
+      <h2>Saison <span class="num" id="currentSeasonLabel">–</span></h2>
+      <div class="actions-row">
+        <button class="btn-primary" id="generateBtn">Spielplan generieren</button>
+        <button class="btn-ghost" id="resetSeasonBtn">Spielplan löschen (ohne Archivierung)</button>
+        <button class="btn-end-season" id="endSeasonBtn">🏁 Saison beenden &amp; archivieren</button>
+      </div>
+      <p class="empty" id="seasonHint">Trag zuerst Spieler ein, dann Spielplan generieren. Bestehende Spiele werden dabei ersetzt.</p>
+      <p id="saveStatus"></p>
+    </div>
+  </section>
 
 </main>
 
@@ -321,6 +343,9 @@
   let seasonLabel = 'Saison 1';
   let history = [];
   let currentFilter = 'all';
+  let playerFilterId = '';
+  const dirtyMatches = new Set();
+  try { playerFilterId = localStorage.getItem('kellerliga_player_filter') || ''; } catch (e) {}
   let isAdmin = false;
   let currentUser = null;
 
@@ -549,9 +574,11 @@
       played: legs1 !== null && legs2 !== null
     };
     const { error } = await supabaseClient.from('kellerliga_matches').update(updates).eq('id', matchId);
-    if (error) { saveStatus.textContent = '❌ Speichern fehlgeschlagen: ' + error.message; return; }
-    saveStatus.textContent = 'Gespeichert · ' + new Date().toLocaleTimeString('de-DE');
+    if (error) { alert('❌ Speichern fehlgeschlagen: ' + error.message); return false; }
+    dirtyMatches.delete(matchId);
+    saveStatus.textContent = '✅ Gespeichert · ' + new Date().toLocaleTimeString('de-DE');
     await loadAll();
+    return true;
   }
 
   // ============================================================
@@ -619,6 +646,16 @@
       playerListEl.appendChild(li);
     });
 
+    // Spielerfilter-Auswahl aktuell halten
+    const pfSel = document.getElementById('playerFilter');
+    if (pfSel) {
+      if (playerFilterId && !players.some(p => p.id === playerFilterId)) playerFilterId = '';
+      pfSel.innerHTML = '<option value="">Alle Spieler</option>' +
+        players.slice().sort((a, b) => a.name.localeCompare(b.name, 'de'))
+          .map(p => '<option value="' + p.id + '">' + escapeHtml(p.name) + '</option>').join('');
+      pfSel.value = playerFilterId;
+    }
+
     seasonHint.style.display = matches.length > 0 ? 'none' : 'block';
     currentSeasonLabelEl.textContent = seasonLabel;
 
@@ -640,12 +677,15 @@
   }
 
   function renderMatches(){
-    const played = matches.filter(m => m.played).length;
-    const total = matches.length;
+    const base = playerFilterId
+      ? matches.filter(m => m.player1_id === playerFilterId || m.player2_id === playerFilterId)
+      : matches;
+    const played = base.filter(m => m.played).length;
+    const total = base.length;
     progressLabel.textContent = played + ' / ' + total + ' Spiele gespielt';
     progressFill.style.width = total ? Math.round((played/total)*100) + '%' : '0%';
 
-    let list = matches;
+    let list = base;
     if (currentFilter === 'open') list = list.filter(m => !m.played);
     if (currentFilter === 'done') list = list.filter(m => m.played);
 
@@ -664,7 +704,15 @@
 
       const playersEl = document.createElement('div');
       playersEl.className = 'match-players';
-      playersEl.innerHTML = '<b>' + escapeHtml(nameOf(m.player1_id)) + '</b><span class="vs">vs</span><b>' + escapeHtml(nameOf(m.player2_id)) + '</b>';
+      let badgeHtml = '';
+      if (playerFilterId && m.played) {
+        const mine = m.player1_id === playerFilterId ? m.legs_player1 : m.legs_player2;
+        const theirs = m.player1_id === playerFilterId ? m.legs_player2 : m.legs_player1;
+        if (mine > theirs) badgeHtml = '<span class="badge win">SIEG</span>';
+        else if (mine < theirs) badgeHtml = '<span class="badge loss">NIEDERLAGE</span>';
+        else badgeHtml = '<span class="badge draw">UNENTSCHIEDEN</span>';
+      }
+      playersEl.innerHTML = '<b>' + escapeHtml(nameOf(m.player1_id)) + '</b><span class="vs">vs</span><b>' + escapeHtml(nameOf(m.player2_id)) + '</b>' + badgeHtml;
       row.appendChild(playersEl);
 
       const statsWrap = document.createElement('div');
@@ -703,16 +751,29 @@
       row.appendChild(statsWrap);
 
       if (isAdmin) {
-        function commit(){
-          saveResult(m.id, {
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.className = 'btn-save';
+        saveBtn.textContent = '💾 Speichern';
+        function setDirty(on){
+          if (on) dirtyMatches.add(m.id); else dirtyMatches.delete(m.id);
+          saveBtn.classList.toggle('dirty', on);
+          row.classList.toggle('dirty', on);
+        }
+        if (dirtyMatches.has(m.id)) setDirty(true);
+        const allInputs = [legsGroup.in1, legsGroup.in2, avgGroup.in1, avgGroup.in2, hfGroup.in1, hfGroup.in2];
+        allInputs.forEach(inp => inp.addEventListener('input', () => setDirty(true)));
+        saveBtn.addEventListener('click', async () => {
+          saveBtn.disabled = true;
+          saveBtn.textContent = '⏳ Speichere...';
+          const ok = await saveResult(m.id, {
             legs1: legsGroup.in1.value, legs2: legsGroup.in2.value,
             avg1: avgGroup.in1.value, avg2: avgGroup.in2.value,
             hf1: hfGroup.in1.value, hf2: hfGroup.in2.value
           });
-        }
-        [legsGroup.in1, legsGroup.in2, avgGroup.in1, avgGroup.in2, hfGroup.in1, hfGroup.in2].forEach(inp => {
-          inp.addEventListener('change', commit);
+          if (!ok) { saveBtn.disabled = false; saveBtn.textContent = '💾 Speichern'; }
         });
+        row.appendChild(saveBtn);
       }
 
       matchListEl.appendChild(row);
@@ -724,6 +785,7 @@
     standingsBody.innerHTML = '';
     rows.forEach((r, i) => {
       const tr = document.createElement('tr');
+      if (playerFilterId && r.id === playerFilterId) tr.className = 'me';
       tr.innerHTML =
         '<td class="rank">' + (i+1) + '</td>' +
         '<td>' + escapeHtml(r.name) + '</td>' +
@@ -818,12 +880,23 @@
     });
   });
 
+  document.getElementById('playerFilter').addEventListener('change', e => {
+    playerFilterId = e.target.value;
+    try { localStorage.setItem('kellerliga_player_filter', playerFilterId); } catch (err) {}
+    renderMatches();
+    renderStandings();
+  });
+
   (async function init(){
     await refreshAuthState();
     await loadAll();
     // Alle 30s automatisch aktualisieren, damit Mitspieler ohne Reload
-    // frisch eingetragene Ergebnisse sehen.
-    setInterval(loadAll, 30000);
+    // frisch eingetragene Ergebnisse sehen. Nicht waehrend der Admin
+    // ungespeicherte Eingaben hat (sonst wuerden sie ueberschrieben).
+    setInterval(() => {
+      if (isAdmin && dirtyMatches.size > 0) return;
+      loadAll();
+    }, 30000);
   })();
 })();
 </script>
