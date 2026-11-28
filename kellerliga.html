@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kellerliga · SV Lerbach Vereinsliga</title>
+<title>SV Lerbach - Vereinsliga </title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -157,6 +157,13 @@
     width:44px; text-align:center; font-family:'IBM Plex Mono', monospace; font-weight:600; padding:8px 4px;
   }
   .stat-group.legs input{font-weight:700; border-color:var(--brass); background:rgba(242,194,48,0.1);}
+  .stat-group.avg input{width:86px;}
+  .stat-group.finish input{width:72px;}
+  .stat-group.legs input{width:60px;}
+  .stat-group input{padding:9px 4px; font-size:1.05rem;}
+  input[type=number]{-moz-appearance:textfield; appearance:textfield;}
+  input[type=number]::-webkit-outer-spin-button,
+  input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none; margin:0;}
   table{width:100%; border-collapse:collapse; font-size:0.92rem;}
   th, td{padding:9px 8px; text-align:left; border-bottom:1px solid var(--line);}
   th{
@@ -726,14 +733,14 @@
         const pair = document.createElement('div');
         pair.className = 'pair';
         const in1 = document.createElement('input');
-        in1.type = 'number';
+        in1.type = 'number'; in1.step = 'any'; in1.inputMode = 'decimal';
         in1.value = (val1 === null || val1 === undefined) ? '' : val1;
         in1.disabled = !isAdmin;
         const dash = document.createElement('span');
         dash.textContent = ':';
         dash.style.color = 'var(--cream-dim)';
         const in2 = document.createElement('input');
-        in2.type = 'number';
+        in2.type = 'number'; in2.step = 'any'; in2.inputMode = 'decimal';
         in2.value = (val2 === null || val2 === undefined) ? '' : val2;
         in2.disabled = !isAdmin;
         pair.appendChild(in1); pair.appendChild(dash); pair.appendChild(in2);
@@ -742,8 +749,8 @@
       }
 
       const legsGroup = makeGroup('LEGS', 'legs', m.legs_player1, m.legs_player2);
-      const avgGroup = makeGroup('AVG', '', m.avg_player1, m.avg_player2);
-      const hfGroup = makeGroup('FINISH', '', m.highfinish_player1, m.highfinish_player2);
+      const avgGroup = makeGroup('AVG', 'avg', m.avg_player1, m.avg_player2);
+      const hfGroup = makeGroup('FINISH', 'finish', m.highfinish_player1, m.highfinish_player2);
 
       statsWrap.appendChild(legsGroup.group);
       statsWrap.appendChild(avgGroup.group);
